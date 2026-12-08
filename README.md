@@ -19,8 +19,8 @@ Permitir que o usuario:
 - Quina: 5 a 15 numeros entre 1 e 80
 - Lotomania: 50 numeros entre 1 e 100
 - Dupla Sena: 6 a 15 numeros entre 1 e 50
-- Timemania: 10 numeros entre 1 e 80 (sem Time do Coracao)
-- Dia de Sorte: 7 a 15 numeros entre 1 e 31 (sem Mes da Sorte)
+- Timemania: 10 numeros entre 1 e 80 com Time do Coracao
+- Dia de Sorte: 7 a 15 numeros entre 1 e 31 com Mes da Sorte
 
 ## Arquitetura
 
