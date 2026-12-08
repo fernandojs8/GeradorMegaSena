@@ -34,7 +34,7 @@ internal sealed class MainForm : Form, IMainView
         DescriptionRangeTemplate = "Escolha de {0} a {1} numeros entre {2} e {3}.",
         DescriptionFixedTemplate = "Escolha fixa de {0} numeros entre {1} e {2}.",
         ExportButton = "Exportar",
-        SpecialPickRandomLabel = "Aleatorio"
+        SpecialPickRandomLabel = "Aleatório"
     };
 
     private readonly ComboBox _comboIdiomas;

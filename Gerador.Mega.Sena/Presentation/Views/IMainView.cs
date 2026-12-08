@@ -49,7 +49,7 @@ internal interface IMainView
 }
 
 /// <summary>
-/// UI model for special pick (Time do Coracao / Mes da Sorte).
+/// UI model for special pick (Time do Coração / Mês da Sorte).
 /// </summary>
 internal sealed class SpecialPickOptionsViewModel
 {
