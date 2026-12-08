@@ -32,11 +32,11 @@ internal sealed class LotteryGameCatalog : ILotteryGameCatalog
         new LotteryGame("lotomania", "Lotomania", 1, 100, 50, 50, "Escolha fixa de 50 numeros entre 1 e 100."),
         new LotteryGame("dupla-sena", "Dupla Sena", 1, 50, 6, 15, "Escolha de 6 a 15 numeros entre 1 e 50."),
         new LotteryGame("timemania", "Timemania", 1, 80, 10, 10,
-            "Escolha fixa de 10 numeros entre 1 e 80 com Time do Coracao.",
-            "Time do Coracao", TimemaniaTimes),
+            "Escolha fixa de 10 numeros entre 1 e 80 com Time do Coração.",
+            "Time do Coração", TimemaniaTimes),
         new LotteryGame("dia-de-sorte", "Dia de Sorte", 1, 31, 7, 15,
-            "Escolha de 7 a 15 numeros entre 1 e 31 com Mes da Sorte.",
-            "Mes da Sorte", MesesDaSorte)
+            "Escolha de 7 a 15 numeros entre 1 e 31 com Mês da Sorte.",
+            "Mês da Sorte", MesesDaSorte)
     ];
 
     public IReadOnlyList<LotteryGame> GetAll()

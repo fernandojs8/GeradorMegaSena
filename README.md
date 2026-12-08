@@ -10,6 +10,7 @@ Permitir que o usuario:
 - Escolha o idioma da interface (English, Portugues, Francais, Espanhol, Alemao).
 - Informe quantidade de numeros por jogada (respeitando as regras da modalidade).
 - Informe quantidade de jogadas.
+- Quando a modalidade exigir, escolha o Time do Coração ou o Mês da Sorte (ou deixe aleatório).
 - Gere jogadas unicas, ordenadas e formatadas.
 
 ## Modalidades suportadas
@@ -19,8 +20,8 @@ Permitir que o usuario:
 - Quina: 5 a 15 numeros entre 1 e 80
 - Lotomania: 50 numeros entre 1 e 100
 - Dupla Sena: 6 a 15 numeros entre 1 e 50
-- Timemania: 10 numeros entre 1 e 80 com Time do Coracao
-- Dia de Sorte: 7 a 15 numeros entre 1 e 31 com Mes da Sorte
+- Timemania: 10 numeros entre 1 e 80, com Time do Coração (escolhido ou aleatório)
+- Dia de Sorte: 7 a 15 numeros entre 1 e 31, com Mês da Sorte (escolhido ou aleatório)
 
 ## Arquitetura
 

@@ -94,7 +94,7 @@ internal sealed class InMemoryLocalizationService : ILocalizationService
         ["msg.noGames"] = "Nenhuma modalidade foi configurada.",
         ["msg.errorGeneric"] = "Nao foi possivel gerar as jogadas.",
         ["button.export"] = "Exportar",
-        ["specialPick.random"] = "Aleatorio"
+        ["specialPick.random"] = "Aleatório"
     };
 
     private static IReadOnlyDictionary<string, string> BuildEn() => new Dictionary<string, string>
