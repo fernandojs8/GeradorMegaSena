@@ -14,7 +14,13 @@ internal sealed class LotteryGame
         int maxPicks,
         string description,
         string? specialPickLabel = null,
-        IReadOnlyList<string>? specialPickOptions = null)
+        IReadOnlyList<string>? specialPickOptions = null,
+        LotteryPlayMode playMode = LotteryPlayMode.Standard,
+        int columnCount = 0,
+        int bonusMinNumber = 0,
+        int bonusMaxNumber = 0,
+        int bonusMinPicks = 0,
+        int bonusMaxPicks = 0)
     {
         Id = id;
         Name = name;
@@ -25,6 +31,12 @@ internal sealed class LotteryGame
         Description = description;
         SpecialPickLabel = specialPickLabel;
         SpecialPickOptions = specialPickOptions;
+        PlayMode = playMode;
+        ColumnCount = columnCount;
+        BonusMinNumber = bonusMinNumber;
+        BonusMaxNumber = bonusMaxNumber;
+        BonusMinPicks = bonusMinPicks;
+        BonusMaxPicks = bonusMaxPicks;
     }
 
     public string Id { get; }
@@ -45,7 +57,21 @@ internal sealed class LotteryGame
 
     public IReadOnlyList<string>? SpecialPickOptions { get; }
 
+    public LotteryPlayMode PlayMode { get; }
+
+    public int ColumnCount { get; }
+
+    public int BonusMinNumber { get; }
+
+    public int BonusMaxNumber { get; }
+
+    public int BonusMinPicks { get; }
+
+    public int BonusMaxPicks { get; }
+
     public bool HasFixedPickCount => MinPicks == MaxPicks;
 
     public bool HasSpecialPick => SpecialPickOptions is { Count: > 0 };
+
+    public bool HasBonusPool => PlayMode == LotteryPlayMode.WithBonusPool;
 }

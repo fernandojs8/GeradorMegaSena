@@ -1,7 +1,7 @@
 namespace Gerador.Mega.Sena.Domain.Services;
 
 /// <summary>
-/// Generates unique plays for a numeric lottery game.
+/// Generates unique plays for lottery modalities supported by the domain.
 /// </summary>
 internal sealed class UniquePlayGenerator
 {
@@ -21,7 +21,7 @@ internal sealed class UniquePlayGenerator
         {
             var candidate = GenerateSinglePlay(random, minNumber, rangeSize, picksPerPlay)
                 .OrderBy(x => x)
-                .Select(x => x < 10 ? $"0{x}" : x.ToString());
+                .Select(FormatNumber);
 
             string play = string.Join(" - ", candidate);
             attempts++;
@@ -32,9 +32,98 @@ internal sealed class UniquePlayGenerator
             }
         }
 
+        return CreateResult(plays, playCount);
+    }
+
+    /// <summary>
+    /// Generates Super Sete-like plays: fixed columns, each with the same pick count.
+    /// </summary>
+    public PlayBatchResult GenerateColumnar(
+        int minNumber,
+        int maxNumber,
+        int picksPerColumn,
+        int columnCount,
+        int playCount)
+    {
+        int rangeSize = (maxNumber - minNumber) + 1;
+        int attempts = 0;
+        int maxAttempts = Math.Max(playCount * MaxAttemptsMultiplier, 1000);
+
+        var random = new Random();
+        var plays = new List<string>(playCount);
+        var playIndex = new HashSet<string>();
+
+        while (plays.Count < playCount && attempts < maxAttempts)
+        {
+            var columns = new List<string>(columnCount);
+            for (int column = 0; column < columnCount; column++)
+            {
+                var numbers = GenerateSinglePlay(random, minNumber, rangeSize, picksPerColumn)
+                    .OrderBy(x => x)
+                    .Select(n => n.ToString());
+                columns.Add(string.Join(",", numbers));
+            }
+
+            string play = string.Join(" | ", columns);
+            attempts++;
+
+            if (playIndex.Add(play))
+            {
+                plays.Add(play);
+            }
+        }
+
+        return CreateResult(plays, playCount);
+    }
+
+    /// <summary>
+    /// Generates plays with a main pool plus a bonus pool (e.g. +Milionária trevos).
+    /// </summary>
+    public PlayBatchResult GenerateWithBonus(
+        int minNumber,
+        int maxNumber,
+        int picksPerPlay,
+        int bonusMinNumber,
+        int bonusMaxNumber,
+        int bonusPicks,
+        int playCount)
+    {
+        int rangeSize = (maxNumber - minNumber) + 1;
+        int bonusRangeSize = (bonusMaxNumber - bonusMinNumber) + 1;
+        int attempts = 0;
+        int maxAttempts = Math.Max(playCount * MaxAttemptsMultiplier, 1000);
+
+        var random = new Random();
+        var plays = new List<string>(playCount);
+        var playIndex = new HashSet<string>();
+
+        while (plays.Count < playCount && attempts < maxAttempts)
+        {
+            var main = GenerateSinglePlay(random, minNumber, rangeSize, picksPerPlay)
+                .OrderBy(x => x)
+                .Select(FormatNumber);
+
+            var bonus = GenerateSinglePlay(random, bonusMinNumber, bonusRangeSize, bonusPicks)
+                .OrderBy(x => x)
+                .Select(n => n.ToString());
+
+            string play = $"{string.Join(" - ", main)} | Trevos: {string.Join(" - ", bonus)}";
+            attempts++;
+
+            if (playIndex.Add(play))
+            {
+                plays.Add(play);
+            }
+        }
+
+        return CreateResult(plays, playCount);
+    }
+
+    private static PlayBatchResult CreateResult(IReadOnlyList<string> plays, int requestedCount)
+    {
         return new PlayBatchResult(
             plays,
-            plays.Count < playCount
+            plays.Count < requestedCount
                 ? "Nao foi possivel concluir todas as jogadas no tempo esperado. Tente reduzir a quantidade solicitada."
                 : null);
     }
@@ -52,6 +141,11 @@ internal sealed class UniquePlayGenerator
         }
 
         return pool.Take(picksPerPlay);
+    }
+
+    private static string FormatNumber(int value)
+    {
+        return value < 10 ? $"0{value}" : value.ToString();
     }
 }
 
