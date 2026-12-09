@@ -94,7 +94,9 @@ internal sealed class InMemoryLocalizationService : ILocalizationService
         ["msg.noGames"] = "Nenhuma modalidade foi configurada.",
         ["msg.errorGeneric"] = "Nao foi possivel gerar as jogadas.",
         ["button.export"] = "Exportar",
-        ["specialPick.random"] = "Aleatório"
+        ["specialPick.random"] = "Aleatório",
+        ["button.themeDark"] = "Tema escuro",
+        ["button.themeLight"] = "Tema claro"
     };
 
     private static IReadOnlyDictionary<string, string> BuildEn() => new Dictionary<string, string>
@@ -120,7 +122,9 @@ internal sealed class InMemoryLocalizationService : ILocalizationService
         ["msg.noGames"] = "No game was configured.",
         ["msg.errorGeneric"] = "Unable to generate plays.",
         ["button.export"] = "Export",
-        ["specialPick.random"] = "Random"
+        ["specialPick.random"] = "Random",
+        ["button.themeDark"] = "Dark theme",
+        ["button.themeLight"] = "Light theme"
     };
 
     private static IReadOnlyDictionary<string, string> BuildFr() => new Dictionary<string, string>
@@ -146,7 +150,9 @@ internal sealed class InMemoryLocalizationService : ILocalizationService
         ["msg.noGames"] = "Aucun jeu configure.",
         ["msg.errorGeneric"] = "Impossible de generer les grilles.",
         ["button.export"] = "Exporter",
-        ["specialPick.random"] = "Aleatoire"
+        ["specialPick.random"] = "Aleatoire",
+        ["button.themeDark"] = "Theme sombre",
+        ["button.themeLight"] = "Theme clair"
     };
 
     private static IReadOnlyDictionary<string, string> BuildEs() => new Dictionary<string, string>
@@ -172,7 +178,9 @@ internal sealed class InMemoryLocalizationService : ILocalizationService
         ["msg.noGames"] = "No hay juego configurado.",
         ["msg.errorGeneric"] = "No se pudieron generar las jugadas.",
         ["button.export"] = "Exportar",
-        ["specialPick.random"] = "Aleatorio"
+        ["specialPick.random"] = "Aleatorio",
+        ["button.themeDark"] = "Tema oscuro",
+        ["button.themeLight"] = "Tema claro"
     };
 
     private static IReadOnlyDictionary<string, string> BuildDe() => new Dictionary<string, string>
@@ -198,6 +206,8 @@ internal sealed class InMemoryLocalizationService : ILocalizationService
         ["msg.noGames"] = "Kein Spiel konfiguriert.",
         ["msg.errorGeneric"] = "Tipps konnten nicht generiert werden.",
         ["button.export"] = "Exportieren",
-        ["specialPick.random"] = "Zufallig"
+        ["specialPick.random"] = "Zufallig",
+        ["button.themeDark"] = "Dunkles Theme",
+        ["button.themeLight"] = "Helles Theme"
     };
 }

@@ -34,7 +34,9 @@ internal sealed class MainForm : Form, IMainView
         DescriptionRangeTemplate = "Escolha de {0} a {1} numeros entre {2} e {3}.",
         DescriptionFixedTemplate = "Escolha fixa de {0} numeros entre {1} e {2}.",
         ExportButton = "Exportar",
-        SpecialPickRandomLabel = "Aleatório"
+        SpecialPickRandomLabel = "Aleatório",
+        ThemeButtonToDark = "Tema escuro",
+        ThemeButtonToLight = "Tema claro"
     };
 
     private readonly ComboBox _comboIdiomas;
@@ -55,12 +57,22 @@ internal sealed class MainForm : Form, IMainView
     private readonly Label _labelEspecial;
     private readonly ComboBox _comboEspecial;
     private readonly Button _botaoExportar;
+    private readonly Button _botaoTema;
+    private readonly GradientPanel _faixaTopo;
+    private readonly Panel _cardEntrada;
+    private readonly Panel _cardResultados;
 
     public event EventHandler? GenerateRequested;
 
     public event EventHandler? LanguageChanged;
 
     public event EventHandler? ExportRequested;
+
+    public event EventHandler? SessionEnding;
+
+    public event EventHandler? ThemeChanged;
+
+    private string _selectedTheme = "light";
 
     public string SelectedGameId
     {
@@ -105,6 +117,8 @@ internal sealed class MainForm : Form, IMainView
         }
     }
 
+    public string SelectedTheme => _selectedTheme;
+
     public MainForm()
     {
         Text = _texts.FormTitle;
@@ -113,8 +127,9 @@ internal sealed class MainForm : Form, IMainView
         BackColor = Color.FromArgb(240, 244, 247);
         Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
         DoubleBuffered = true;
+        FormClosing += (_, _) => SessionEnding?.Invoke(this, EventArgs.Empty);
 
-        var faixaTopo = new GradientPanel
+        _faixaTopo = new GradientPanel
         {
             Dock = DockStyle.Top,
             Height = 138,
@@ -169,12 +184,31 @@ internal sealed class MainForm : Form, IMainView
             }
         };
 
-        faixaTopo.Controls.Add(_titulo);
-        faixaTopo.Controls.Add(_subtitulo);
-        faixaTopo.Controls.Add(_labelIdioma);
-        faixaTopo.Controls.Add(_comboIdiomas);
+        _botaoTema = new Button
+        {
+            Text = _texts.ThemeButtonToDark,
+            Location = new Point(732, 82),
+            Size = new Size(210, 30),
+            BackColor = Color.FromArgb(20, 70, 95),
+            ForeColor = Color.White,
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand,
+            Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point)
+        };
+        _botaoTema.FlatAppearance.BorderSize = 0;
+        _botaoTema.Click += (_, _) =>
+        {
+            SetTheme(_selectedTheme == "dark" ? "light" : "dark");
+            ThemeChanged?.Invoke(this, EventArgs.Empty);
+        };
 
-        var cardEntrada = new Panel
+        _faixaTopo.Controls.Add(_titulo);
+        _faixaTopo.Controls.Add(_subtitulo);
+        _faixaTopo.Controls.Add(_labelIdioma);
+        _faixaTopo.Controls.Add(_comboIdiomas);
+        _faixaTopo.Controls.Add(_botaoTema);
+
+        _cardEntrada = new Panel
         {
             Location = new Point(24, 154),
             Size = new Size(804, 218),
@@ -287,7 +321,7 @@ internal sealed class MainForm : Form, IMainView
             Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point)
         };
 
-        var cardResultados = new Panel
+        _cardResultados = new Panel
         {
             Location = new Point(24, 392),
             Size = new Size(804, 214),
@@ -320,17 +354,17 @@ internal sealed class MainForm : Form, IMainView
         _botaoExportar.FlatAppearance.BorderSize = 0;
         _botaoExportar.Click += (_, _) => ExportRequested?.Invoke(this, EventArgs.Empty);
 
-        cardEntrada.Controls.Add(_labelNumeros);
-        cardEntrada.Controls.Add(_inputQuantidadeNumeros);
-        cardEntrada.Controls.Add(_labelJogo);
-        cardEntrada.Controls.Add(_comboJogos);
-        cardEntrada.Controls.Add(_labelJogadas);
-        cardEntrada.Controls.Add(_inputQuantidadeJogadas);
-        cardEntrada.Controls.Add(_labelRegras);
-        cardEntrada.Controls.Add(_labelEspecial);
-        cardEntrada.Controls.Add(_comboEspecial);
-        cardEntrada.Controls.Add(_botaoGerar);
-        cardEntrada.Controls.Add(_labelStatus);
+        _cardEntrada.Controls.Add(_labelNumeros);
+        _cardEntrada.Controls.Add(_inputQuantidadeNumeros);
+        _cardEntrada.Controls.Add(_labelJogo);
+        _cardEntrada.Controls.Add(_comboJogos);
+        _cardEntrada.Controls.Add(_labelJogadas);
+        _cardEntrada.Controls.Add(_inputQuantidadeJogadas);
+        _cardEntrada.Controls.Add(_labelRegras);
+        _cardEntrada.Controls.Add(_labelEspecial);
+        _cardEntrada.Controls.Add(_comboEspecial);
+        _cardEntrada.Controls.Add(_botaoGerar);
+        _cardEntrada.Controls.Add(_labelStatus);
 
         _painelResultados = new RichTextBox
         {
@@ -344,13 +378,13 @@ internal sealed class MainForm : Form, IMainView
             Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
         };
 
-        cardResultados.Controls.Add(_tituloResultados);
-        cardResultados.Controls.Add(_botaoExportar);
-        cardResultados.Controls.Add(_painelResultados);
+        _cardResultados.Controls.Add(_tituloResultados);
+        _cardResultados.Controls.Add(_botaoExportar);
+        _cardResultados.Controls.Add(_painelResultados);
 
-        Controls.Add(faixaTopo);
-        Controls.Add(cardEntrada);
-        Controls.Add(cardResultados);
+        Controls.Add(_faixaTopo);
+        Controls.Add(_cardEntrada);
+        Controls.Add(_cardResultados);
     }
 
     public void AttachController(MainController controller)
@@ -417,6 +451,7 @@ internal sealed class MainForm : Form, IMainView
         _tituloResultados.Text = texts.ResultsTitle;
         _labelStatus.Text = texts.ReadyStatus;
         _botaoExportar.Text = texts.ExportButton;
+        UpdateThemeButtonText();
     }
 
     public void ApplySpecialPickOptions(SpecialPickOptionsViewModel? model)
@@ -506,6 +541,98 @@ internal sealed class MainForm : Form, IMainView
     public void SetGenerateEnabled(bool enabled)
     {
         _botaoGerar.Enabled = enabled;
+    }
+
+    public void RestoreNumericPreferences(int? picksPerPlay, int playCount)
+    {
+        if (playCount >= _inputQuantidadeJogadas.Minimum && playCount <= _inputQuantidadeJogadas.Maximum)
+        {
+            _inputQuantidadeJogadas.Value = playCount;
+        }
+
+        if (picksPerPlay is int picks
+            && picks >= _inputQuantidadeNumeros.Minimum
+            && picks <= _inputQuantidadeNumeros.Maximum
+            && _inputQuantidadeNumeros.Enabled)
+        {
+            _inputQuantidadeNumeros.Value = picks;
+        }
+    }
+
+    public void RestoreSpecialPick(string? specialPickId)
+    {
+        if (!_comboEspecial.Visible || _comboEspecial.Items.Count == 0)
+        {
+            return;
+        }
+
+        int index = _comboEspecial.Items
+            .Cast<ComboItem>()
+            .ToList()
+            .FindIndex(x => string.Equals(x.Id, specialPickId ?? string.Empty, StringComparison.Ordinal));
+
+        _comboEspecial.SelectedIndex = index >= 0 ? index : 0;
+    }
+
+    public void SetTheme(string theme)
+    {
+        _selectedTheme = string.Equals(theme, "dark", StringComparison.OrdinalIgnoreCase) ? "dark" : "light";
+        ApplyThemeColors();
+        UpdateThemeButtonText();
+    }
+
+    private void UpdateThemeButtonText()
+    {
+        _botaoTema.Text = _selectedTheme == "dark"
+            ? _texts.ThemeButtonToLight
+            : _texts.ThemeButtonToDark;
+    }
+
+    private void ApplyThemeColors()
+    {
+        bool dark = _selectedTheme == "dark";
+
+        Color window = dark ? Color.FromArgb(24, 28, 36) : Color.FromArgb(240, 244, 247);
+        Color card = dark ? Color.FromArgb(36, 42, 54) : Color.White;
+        Color text = dark ? Color.FromArgb(230, 236, 245) : Color.FromArgb(34, 52, 70);
+        Color muted = dark ? Color.FromArgb(160, 176, 196) : Color.FromArgb(56, 88, 109);
+        Color status = dark ? Color.FromArgb(170, 186, 204) : Color.FromArgb(74, 95, 113);
+        Color inputBack = dark ? Color.FromArgb(28, 33, 44) : Color.White;
+        Color resultsBack = dark ? Color.FromArgb(28, 33, 44) : Color.FromArgb(248, 252, 255);
+        Color resultsFore = dark ? Color.FromArgb(220, 230, 242) : Color.FromArgb(29, 46, 64);
+
+        BackColor = window;
+        _cardEntrada.BackColor = card;
+        _cardResultados.BackColor = card;
+
+        _faixaTopo.CorInicial = dark ? Color.FromArgb(8, 18, 32) : Color.FromArgb(13, 52, 78);
+        _faixaTopo.CorFinal = dark ? Color.FromArgb(16, 70, 88) : Color.FromArgb(10, 124, 138);
+        _faixaTopo.Invalidate();
+
+        foreach (Label label in new[] { _labelJogo, _labelNumeros, _labelJogadas, _labelEspecial, _tituloResultados })
+        {
+            label.ForeColor = text;
+        }
+
+        _labelRegras.ForeColor = muted;
+        if (_labelStatus.ForeColor == Color.FromArgb(74, 95, 113) || _labelStatus.ForeColor == Color.FromArgb(170, 186, 204))
+        {
+            _labelStatus.ForeColor = status;
+        }
+
+        _comboJogos.BackColor = inputBack;
+        _comboJogos.ForeColor = text;
+        _comboEspecial.BackColor = inputBack;
+        _comboEspecial.ForeColor = text;
+        _comboIdiomas.BackColor = dark ? Color.FromArgb(28, 33, 44) : Color.White;
+        _comboIdiomas.ForeColor = dark ? Color.FromArgb(230, 236, 245) : Color.Black;
+        _inputQuantidadeNumeros.BackColor = inputBack;
+        _inputQuantidadeNumeros.ForeColor = text;
+        _inputQuantidadeJogadas.BackColor = inputBack;
+        _inputQuantidadeJogadas.ForeColor = text;
+        _painelResultados.BackColor = resultsBack;
+        _painelResultados.ForeColor = resultsFore;
+        _botaoTema.BackColor = dark ? Color.FromArgb(40, 90, 120) : Color.FromArgb(20, 70, 95);
     }
 
     private void OnGameSelectionChanged(object? sender, EventArgs e)

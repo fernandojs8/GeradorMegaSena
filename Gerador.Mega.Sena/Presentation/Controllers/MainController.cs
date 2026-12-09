@@ -14,23 +14,30 @@ internal sealed class MainController
     private readonly ILotteryGameCatalog _catalog;
     private readonly ILocalizationService _localization;
     private readonly GeneratePlaysUseCase _generatePlaysUseCase;
+    private readonly IUserSettingsStore _settingsStore;
     private IReadOnlyList<GameOptionViewModel> _games = [];
     private GeneratePlaysResult? _lastResult;
+    private UserSettings _settings;
 
     public MainController(
         IMainView view,
         ILotteryGameCatalog catalog,
         ILocalizationService localization,
-        GeneratePlaysUseCase generatePlaysUseCase)
+        GeneratePlaysUseCase generatePlaysUseCase,
+        IUserSettingsStore settingsStore)
     {
         _view = view;
         _catalog = catalog;
         _localization = localization;
         _generatePlaysUseCase = generatePlaysUseCase;
+        _settingsStore = settingsStore;
+        _settings = settingsStore.Load();
 
         _view.GenerateRequested += OnGenerateRequested;
         _view.LanguageChanged += OnLanguageChanged;
         _view.ExportRequested += OnExportRequested;
+        _view.SessionEnding += OnSessionEnding;
+        _view.ThemeChanged += OnThemeChanged;
     }
 
     public void Initialize()
@@ -44,10 +51,17 @@ internal sealed class MainController
             })
             .ToList();
 
-        _view.BindLanguages(languages, _localization.DefaultLanguageCode);
-        _localization.SetLanguage(_view.SelectedLanguageCode);
+        string languageCode = string.IsNullOrWhiteSpace(_settings.LanguageCode)
+            ? _localization.DefaultLanguageCode
+            : _settings.LanguageCode;
 
-        ApplyLanguageDependentUi(selectedGameId: null);
+        _view.BindLanguages(languages, languageCode);
+        _localization.SetLanguage(_view.SelectedLanguageCode);
+        _view.SetTheme(_settings.Theme);
+
+        ApplyLanguageDependentUi(selectedGameId: _settings.GameId);
+        _view.RestoreNumericPreferences(_settings.PicksPerPlay, Math.Max(1, _settings.PlayCount));
+        _view.RestoreSpecialPick(_settings.SpecialPick);
     }
 
     public void ApplySelectedGameRules(string selectedGameId)
@@ -60,6 +74,7 @@ internal sealed class MainController
 
         ApplyRules(game);
         ApplySpecialPickForGame(game);
+        PersistCurrentPreferences();
 
         if (game.HasFixedPickCount)
         {
@@ -75,6 +90,17 @@ internal sealed class MainController
     {
         _localization.SetLanguage(_view.SelectedLanguageCode);
         ApplyLanguageDependentUi(_view.SelectedGameId);
+        PersistCurrentPreferences();
+    }
+
+    private void OnSessionEnding(object? sender, EventArgs e)
+    {
+        PersistCurrentPreferences();
+    }
+
+    private void OnThemeChanged(object? sender, EventArgs e)
+    {
+        PersistCurrentPreferences();
     }
 
     private void ApplyLanguageDependentUi(string? selectedGameId)
@@ -126,6 +152,8 @@ internal sealed class MainController
 
         try
         {
+            PersistCurrentPreferences();
+
             var result = _generatePlaysUseCase.Execute(new GeneratePlaysRequest
             {
                 GameId = _view.SelectedGameId,
@@ -172,6 +200,20 @@ internal sealed class MainController
         bool isCsv = path.EndsWith(".csv", StringComparison.OrdinalIgnoreCase);
         string content = isCsv ? FormatCsv(_lastResult) : FormatTxt(_lastResult);
         File.WriteAllText(path, content, Encoding.UTF8);
+    }
+
+    private void PersistCurrentPreferences()
+    {
+        _settings = new UserSettings
+        {
+            LanguageCode = _view.SelectedLanguageCode,
+            GameId = string.IsNullOrWhiteSpace(_view.SelectedGameId) ? _settings.GameId : _view.SelectedGameId,
+            PicksPerPlay = _view.PicksPerPlay,
+            PlayCount = _view.PlayCount,
+            SpecialPick = _view.SelectedSpecialPick,
+            Theme = _view.SelectedTheme
+        };
+        _settingsStore.Save(_settings);
     }
 
     private void ApplyRules(GameOptionViewModel game)
@@ -225,7 +267,9 @@ internal sealed class MainController
             DescriptionRangeTemplate = _localization.Get("desc.range"),
             DescriptionFixedTemplate = _localization.Get("desc.fixed"),
             ExportButton = _localization.Get("button.export"),
-            SpecialPickRandomLabel = _localization.Get("specialPick.random")
+            SpecialPickRandomLabel = _localization.Get("specialPick.random"),
+            ThemeButtonToDark = _localization.Get("button.themeDark"),
+            ThemeButtonToLight = _localization.Get("button.themeLight")
         });
     }
 

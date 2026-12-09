@@ -1,13 +1,13 @@
 # Gerador de Loterias CAIXA
 
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Version](https://img.shields.io/badge/version-1.1.0-0E8C5D)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.0-0E8C5D)](./CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-see%20LICENSE-informational)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 
 Aplicação desktop em **.NET 8 (WinForms)** para gerar jogadas únicas de várias loterias da CAIXA, com arquitetura em camadas e código orientado a Clean Code.
 
-> **Release atual:** [v1.1.0](./CHANGELOG.md#110---2026-12-09) — Super Sete e +Milionária.  
+> **Release atual:** [v1.3.0](./CHANGELOG.md#130---2026-12-09) — Tema escuro.  
 > Histórico completo: [`CHANGELOG.md`](./CHANGELOG.md)
 
 ---
@@ -16,7 +16,7 @@ Aplicação desktop em **.NET 8 (WinForms)** para gerar jogadas únicas de vári
 
 - [Objetivo](#objetivo)
 - [Modalidades suportadas](#modalidades-suportadas)
-- [Release notes (v1.1.0)](#release-notes-v110)
+- [Release notes](#release-notes)
 - [Arquitetura](#arquitetura)
 - [Como executar](#como-executar)
 - [Testes](#testes)
@@ -50,30 +50,41 @@ Permitir que o usuário:
 | **Super Sete** *(novo em 1.1.0)* | 7 colunas, 0–9 | 1–3 por coluna |
 | **+Milionária** *(novo em 1.1.0)* | 1–50 + trevos 1–6 | 6–12 números + 2–6 trevos |
 
-## Release notes (v1.1.0)
+## Release notes
 
-**Data:** 2026-12-09 · **Tipo:** Minor ( SemVer )
+### v1.3.0 — Tema escuro (2026-12-09)
 
-### Destaques
+**Tipo:** Minor
 
-- Duas novas modalidades oficiais da CAIXA: **Super Sete** e **+Milionária**.
-- Domínio estendido com modos de geração `Columnar` e `WithBonusPool`.
-- Validação combinatória específica para colunas e para o produto números × trevos.
-- Documentação e versionamento alinhados a práticas de release profissionais.
+- Alternância **tema claro / tema escuro** no cabeçalho.
+- Cores aplicadas a janela, cards, campos e painel de resultados.
+- Preferência de tema persistida entre sessões.
 
-### Breaking changes
+### v1.2.0 — Persistência de configurações (2026-12-09)
 
-- Nenhum para usuários finais da UI.
-- Catálogo passa a expor 9 jogos (testes que assumiam 7 jogos precisam atualizar a expectativa).
+**Tipo:** Minor
+
+- Salva idioma, modalidade, quantidade de números/jogadas, especial e tema em `%LocalAppData%/GeradorMegaSena/settings.json`.
+- Restaura preferências automaticamente na abertura.
+- Persiste ao trocar opções, gerar jogadas e fechar a janela.
+
+### v1.1.0 — Super Sete e +Milionária (2026-12-09)
+
+**Tipo:** Minor
+
+- Novas modalidades **Super Sete** e **+Milionária**.
+- Modos de geração `Columnar` e `WithBonusPool`.
+- README/CHANGELOG profissionais e SemVer no `.csproj`.
 
 ### Upgrade
 
-1. Atualize a branch / baixe a tag `v1.1.0`.
-2. `dotnet restore` e `dotnet build Gerador.Mega.Sena.sln`.
-3. `dotnet test Gerador.Mega.Sena.sln`.
-4. Execute: `dotnet run --project Gerador.Mega.Sena/Gerador.Mega.Sena.csproj`.
+```bash
+git pull
+dotnet test Gerador.Mega.Sena.sln
+dotnet run --project Gerador.Mega.Sena/Gerador.Mega.Sena.csproj
+```
 
-Detalhes técnicos: [`CHANGELOG.md`](./CHANGELOG.md).
+Detalhes: [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## Arquitetura
 
@@ -158,9 +169,9 @@ Saída: `Gerador.Mega.Sena/publish/win-x64/`.
 
 | Versão | Status | Escopo |
 |---|---|---|
-| **1.1.0** | Em release | Super Sete + +Milionária |
-| **1.2.0** | Planejado | Persistir configurações do usuário entre sessões |
-| **1.3.0** | Planejado | Tema escuro na interface |
+| **1.1.0** | Publicado | Super Sete + +Milionária |
+| **1.2.0** | Publicado | Persistir configurações do usuário entre sessões |
+| **1.3.0** | Em release | Tema escuro na interface |
 
 ## Licença e aviso
 
