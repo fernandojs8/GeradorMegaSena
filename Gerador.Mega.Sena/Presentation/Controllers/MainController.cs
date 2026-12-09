@@ -37,6 +37,7 @@ internal sealed class MainController
         _view.LanguageChanged += OnLanguageChanged;
         _view.ExportRequested += OnExportRequested;
         _view.SessionEnding += OnSessionEnding;
+        _view.ThemeChanged += OnThemeChanged;
     }
 
     public void Initialize()
@@ -93,6 +94,11 @@ internal sealed class MainController
     }
 
     private void OnSessionEnding(object? sender, EventArgs e)
+    {
+        PersistCurrentPreferences();
+    }
+
+    private void OnThemeChanged(object? sender, EventArgs e)
     {
         PersistCurrentPreferences();
     }
@@ -261,7 +267,9 @@ internal sealed class MainController
             DescriptionRangeTemplate = _localization.Get("desc.range"),
             DescriptionFixedTemplate = _localization.Get("desc.fixed"),
             ExportButton = _localization.Get("button.export"),
-            SpecialPickRandomLabel = _localization.Get("specialPick.random")
+            SpecialPickRandomLabel = _localization.Get("specialPick.random"),
+            ThemeButtonToDark = _localization.Get("button.themeDark"),
+            ThemeButtonToLight = _localization.Get("button.themeLight")
         });
     }
 

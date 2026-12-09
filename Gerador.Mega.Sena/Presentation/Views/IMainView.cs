@@ -16,6 +16,8 @@ internal interface IMainView
     /// </summary>
     event EventHandler SessionEnding;
 
+    event EventHandler ThemeChanged;
+
     string SelectedGameId { get; }
 
     string SelectedLanguageCode { get; }
@@ -164,6 +166,10 @@ internal sealed class UiTextViewModel
     public required string ExportButton { get; init; }
 
     public required string SpecialPickRandomLabel { get; init; }
+
+    public required string ThemeButtonToDark { get; init; }
+
+    public required string ThemeButtonToLight { get; init; }
 }
 
 /// <summary>

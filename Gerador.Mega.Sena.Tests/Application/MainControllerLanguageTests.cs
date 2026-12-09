@@ -31,6 +31,8 @@ public sealed class MainControllerLanguageTests
         controller.Initialize();
 
         Assert.Equal("Exportar", view.LastTexts?.ExportButton);
+        Assert.Equal("Tema escuro", view.LastTexts?.ThemeButtonToDark);
+        Assert.Equal("Tema claro", view.LastTexts?.ThemeButtonToLight);
     }
 
     [Fact]
@@ -108,6 +110,12 @@ public sealed class MainControllerLanguageTests
         }
 
         public event EventHandler? SessionEnding
+        {
+            add { }
+            remove { }
+        }
+
+        public event EventHandler? ThemeChanged
         {
             add { }
             remove { }
