@@ -24,6 +24,11 @@ internal sealed class LotteryGameCatalog : ILotteryGameCatalog
         "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
     ];
 
+    private static readonly IReadOnlyList<string> TrevoCounts =
+    [
+        "2", "3", "4", "5", "6"
+    ];
+
     private static readonly IReadOnlyList<LotteryGame> Games =
     [
         new LotteryGame("mega-sena", "Mega-Sena", 1, 60, 6, 20, "Escolha de 6 a 20 numeros entre 1 e 60."),
@@ -36,7 +41,32 @@ internal sealed class LotteryGameCatalog : ILotteryGameCatalog
             "Time do Coração", TimemaniaTimes),
         new LotteryGame("dia-de-sorte", "Dia de Sorte", 1, 31, 7, 15,
             "Escolha de 7 a 15 numeros entre 1 e 31 com Mês da Sorte.",
-            "Mês da Sorte", MesesDaSorte)
+            "Mês da Sorte", MesesDaSorte),
+        new LotteryGame(
+            "super-sete",
+            "Super Sete",
+            0,
+            9,
+            1,
+            3,
+            "Escolha de 1 a 3 numeros por coluna (7 colunas, de 0 a 9).",
+            playMode: LotteryPlayMode.Columnar,
+            columnCount: 7),
+        new LotteryGame(
+            "mais-milionaria",
+            "+Milionária",
+            1,
+            50,
+            6,
+            12,
+            "Escolha de 6 a 12 numeros entre 1 e 50, com 2 a 6 trevos entre 1 e 6.",
+            "Trevos",
+            TrevoCounts,
+            LotteryPlayMode.WithBonusPool,
+            bonusMinNumber: 1,
+            bonusMaxNumber: 6,
+            bonusMinPicks: 2,
+            bonusMaxPicks: 6)
     ];
 
     public IReadOnlyList<LotteryGame> GetAll()

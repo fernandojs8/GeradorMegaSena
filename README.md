@@ -1,94 +1,126 @@
 # Gerador de Loterias CAIXA
 
-Aplicacao desktop em .NET 8 (WinForms) para gerar jogadas unicas de varias loterias da CAIXA, com arquitetura em camadas e codigo orientado a Clean Code.
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![Version](https://img.shields.io/badge/version-1.1.0-0E8C5D)](./CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-see%20LICENSE-informational)](./LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
+
+Aplicação desktop em **.NET 8 (WinForms)** para gerar jogadas únicas de várias loterias da CAIXA, com arquitetura em camadas e código orientado a Clean Code.
+
+> **Release atual:** [v1.1.0](./CHANGELOG.md#110---2026-12-09) — Super Sete e +Milionária.  
+> Histórico completo: [`CHANGELOG.md`](./CHANGELOG.md)
+
+---
+
+## Sumário
+
+- [Objetivo](#objetivo)
+- [Modalidades suportadas](#modalidades-suportadas)
+- [Release notes (v1.1.0)](#release-notes-v110)
+- [Arquitetura](#arquitetura)
+- [Como executar](#como-executar)
+- [Testes](#testes)
+- [Exportação e publicação](#exportação-e-publicação)
+- [Roadmap](#roadmap)
+- [Licença e aviso](#licença-e-aviso)
 
 ## Objetivo
 
-Permitir que o usuario:
+Permitir que o usuário:
 
 - Escolha a modalidade da loteria.
-- Escolha o idioma da interface (English, Portugues, Francais, Espanhol, Alemao).
-- Informe quantidade de numeros por jogada (respeitando as regras da modalidade).
-- Informe quantidade de jogadas.
-- Quando a modalidade exigir, escolha o Time do Coração ou o Mês da Sorte (ou deixe aleatório).
-- Gere jogadas unicas, ordenadas e formatadas.
+- Escolha o idioma da interface (English, Português, Français, Español, Alemão).
+- Informe a quantidade de números por jogada (respeitando as regras da modalidade).
+- Informe a quantidade de jogadas.
+- Quando a modalidade exigir, escolha o Time do Coração, o Mês da Sorte ou a quantidade de Trevos (ou deixe aleatório / mínimo).
+- Gere jogadas únicas, ordenadas e formatadas.
+- Exporte o resultado em TXT ou CSV.
 
 ## Modalidades suportadas
 
-- Mega-Sena: 6 a 20 numeros entre 1 e 60
-- Lotofacil: 15 a 20 numeros entre 1 e 25
-- Quina: 5 a 15 numeros entre 1 e 80
-- Lotomania: 50 numeros entre 1 e 100
-- Dupla Sena: 6 a 15 numeros entre 1 e 50
-- Timemania: 10 numeros entre 1 e 80, com Time do Coração (escolhido ou aleatório)
-- Dia de Sorte: 7 a 15 numeros entre 1 e 31, com Mês da Sorte (escolhido ou aleatório)
+| Modalidade | Faixa / regra | Picks |
+|---|---|---|
+| Mega-Sena | 1–60 | 6–20 |
+| Lotofácil | 1–25 | 15–20 |
+| Quina | 1–80 | 5–15 |
+| Lotomania | 1–100 | 50 (fixo) |
+| Dupla Sena | 1–50 | 6–15 |
+| Timemania | 1–80 + Time do Coração | 10 (fixo) |
+| Dia de Sorte | 1–31 + Mês da Sorte | 7–15 |
+| **Super Sete** *(novo em 1.1.0)* | 7 colunas, 0–9 | 1–3 por coluna |
+| **+Milionária** *(novo em 1.1.0)* | 1–50 + trevos 1–6 | 6–12 números + 2–6 trevos |
+
+## Release notes (v1.1.0)
+
+**Data:** 2026-12-09 · **Tipo:** Minor ( SemVer )
+
+### Destaques
+
+- Duas novas modalidades oficiais da CAIXA: **Super Sete** e **+Milionária**.
+- Domínio estendido com modos de geração `Columnar` e `WithBonusPool`.
+- Validação combinatória específica para colunas e para o produto números × trevos.
+- Documentação e versionamento alinhados a práticas de release profissionais.
+
+### Breaking changes
+
+- Nenhum para usuários finais da UI.
+- Catálogo passa a expor 9 jogos (testes que assumiam 7 jogos precisam atualizar a expectativa).
+
+### Upgrade
+
+1. Atualize a branch / baixe a tag `v1.1.0`.
+2. `dotnet restore` e `dotnet build Gerador.Mega.Sena.sln`.
+3. `dotnet test Gerador.Mega.Sena.sln`.
+4. Execute: `dotnet run --project Gerador.Mega.Sena/Gerador.Mega.Sena.csproj`.
+
+Detalhes técnicos: [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## Arquitetura
 
-O projeto foi reorganizado com separacao de responsabilidades inspirada em Clean Architecture e com fluxo MVC na camada de apresentacao.
+Separação de responsabilidades inspirada em Clean Architecture, com fluxo MVC na apresentação.
 
 ### Camadas
 
-- Domain
-	- Entidades e regras puras de negocio.
-	- Servicos de dominio (geracao de jogadas e matematica combinatoria).
-- Application
-	- Casos de uso e contratos.
-	- Orquestracao de validacoes e execucao da regra de negocio.
-- Infrastructure
-	- Implementacoes concretas para dados/configuracoes (catalogo de jogos e localizacao).
-- Presentation
-	- View em WinForms.
-	- Controller que reage a eventos da UI e aciona o caso de uso.
+- **Domain** — entidades e regras puras (`LotteryGame`, `LotteryPlayMode`, gerador e matemática combinatória).
+- **Application** — casos de uso e contratos (`GeneratePlaysUseCase`, catálogo, localização).
+- **Infrastructure** — catálogo de jogos e localização em memória.
+- **Presentation** — `MainForm` + `MainController` (MVC).
 
-### Padroes utilizados
+### Padrões
 
-- MVC (na apresentacao): MainForm + MainController.
-- Use Case (Application): GeneratePlaysUseCase.
-- Repository-like Catalog (Application/Infrastructure): ILotteryGameCatalog + LotteryGameCatalog.
-- Localization Service (Application/Infrastructure): ILocalizationService + InMemoryLocalizationService.
-- Composition Root (Program): montagem explicita das dependencias.
+- MVC (apresentação)
+- Use Case (Application)
+- Catalog / Localization via interfaces
+- Composition Root em `Program`
 
-## Estrutura de pastas
+### Estrutura
 
 ```text
 Gerador.Mega.Sena/
-	Application/
-		Abstractions/
-			ILotteryGameCatalog.cs
-			ILocalizationService.cs
-		UseCases/
-			GeneratePlaysUseCase.cs
-	Domain/
-		Entities/
-			LotteryGame.cs
-		Services/
-			CombinationMath.cs
-			UniquePlayGenerator.cs
-	Infrastructure/
-		Catalog/
-			LotteryGameCatalog.cs
-		Localization/
-			InMemoryLocalizationService.cs
-	Presentation/
-		Controllers/
-			MainController.cs
-		Views/
-			IMainView.cs
-			MainForm.cs
-	Program.cs
+  Application/
+  Domain/
+    Entities/          # LotteryGame, LotteryPlayMode
+    Services/          # CombinationMath, UniquePlayGenerator
+  Infrastructure/
+    Catalog/
+    Localization/
+  Presentation/
+    Controllers/
+    Views/
+  Program.cs
+Gerador.Mega.Sena.Tests/
+CHANGELOG.md
+README.md
 ```
 
 ## Como executar
 
-### Pre-requisitos
+### Pré-requisitos
 
 - .NET SDK 8.0 ou superior
-- Windows (projeto WinForms)
+- Windows (WinForms)
 
-### Rodar localmente
-
-Na raiz do repositorio:
+### Rodar
 
 ```bash
 dotnet run --project Gerador.Mega.Sena/Gerador.Mega.Sena.csproj
@@ -100,90 +132,38 @@ dotnet run --project Gerador.Mega.Sena/Gerador.Mega.Sena.csproj
 dotnet build Gerador.Mega.Sena/Gerador.Mega.Sena.csproj
 ```
 
-### Testes unitarios
+### Testes
 
 ```bash
 dotnet test Gerador.Mega.Sena.sln
 ```
 
-## Regras e validacoes
+## Testes
 
-- Nao permite jogadas fora dos limites da modalidade.
-- Nao permite quantidade de jogadas menor que 1.
-- Nao permite modalidade vazia ou invalida.
-- Nao permite quantidade de jogadas acima do limite de seguranca (100.000).
-- Verifica limite combinatorio antes de tentar gerar todas as jogadas.
-- Retorna aviso quando nao consegue concluir 100% das jogadas dentro do limite de tentativas.
+A suite cobre domínio matemático, unicidade de jogadas, caso de uso, localização e catálogo — incluindo Super Sete e +Milionária.
 
-## Testes e edge cases
+## Exportação e publicação
 
-A suite de testes cobre:
-
-- Dominio matematico:
-	- argumentos invalidos na combinacao limitada
-	- retorno com short-circuit no limite configurado
-	- validacao de valores conhecidos de combinacao
-- Gerador de jogadas:
-	- garantia de unicidade entre jogadas
-	- validacao de quantidade de numeros por jogada
-	- validacao de faixa numerica e ordenacao do resultado
-- Caso de uso:
-	- modalidade inexistente
-	- estouro de limite de seguranca
-	- pedido combinatoriamente impossivel
-	- fluxo feliz com retorno de sucesso
-- Idioma/localizacao:
-	- idiomas disponiveis esperados
-	- traducao aplicada ao trocar idioma
-	- fallback para idioma padrao em codigo invalido
-
-Projeto de testes: Gerador.Mega.Sena.Tests
-
-## Consideracoes de seguranca
-
-- Limite de seguranca para quantidade de jogadas evita uso abusivo de CPU/memoria.
-- Validacao defensiva de entrada no caso de uso para evitar requests malformados.
-- Regra combinatoria executada antes da geracao para reduzir risco de loops longos.
-- Aplicacao nao utiliza rede, credenciais ou persistencia de dados sensiveis.
-
-## Qualidade do codigo
-
-- Classes pequenas e coesas.
-- Nomes explicitos.
-- Dependencias invertidas via interfaces na camada Application.
-- Documentacao XML em classes principais.
-- Regra de negocio isolada da UI.
-
-## Exportacao
-
-As jogadas geradas podem ser salvas diretamente da interface clicando em **Exportar**:
-
-- **TXT**: formato legivel com cabecalho e numeracao de jogadas.
-- **CSV**: formato tabulado para importar em planilhas (colunas: Jogo, NumerosJogada, Numeros).
-
-## Publicacao self-contained
-
-Para gerar um executavel unico sem dependencia do .NET instalado:
+- **Exportar** na UI: TXT (legível) ou CSV (`Jogo,NumerosJogada,Numeros`).
+- Publicação self-contained:
 
 ```bash
 dotnet publish Gerador.Mega.Sena/Gerador.Mega.Sena.csproj \
   /p:PublishProfile=win-x64-self-contained
 ```
 
-O arquivo sera gerado em `Gerador.Mega.Sena/publish/win-x64/`.
+Saída: `Gerador.Mega.Sena/publish/win-x64/`.
 
-## Proximos passos sugeridos
+## Roadmap
 
-Todos os passos anteriores foram implementados. Possiveis melhorias futuras:
+| Versão | Status | Escopo |
+|---|---|---|
+| **1.1.0** | Em release | Super Sete + +Milionária |
+| **1.2.0** | Planejado | Persistir configurações do usuário entre sessões |
+| **1.3.0** | Planejado | Tema escuro na interface |
 
-- Adicionar suporte a mais loterias (ex.: Super Sete, +Milionaria).
-- Persistir configuracoes do usuario entre sessoes.
-- Adicionar tema escuro na interface.
+## Licença e aviso
 
-## Licenca
+Este projeto está sob a licença descrita em [`LICENSE`](./LICENSE).
 
-Este projeto esta sob a licenca descrita em LICENSE.
-
-## Aviso
-
-Projeto com finalidade educacional e de entretenimento.
+Projeto com finalidade **educacional e de entretenimento**. Não substitui canais oficiais da CAIXA.
