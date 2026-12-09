@@ -11,6 +11,11 @@ internal interface IMainView
 
     event EventHandler ExportRequested;
 
+    /// <summary>
+    /// Raised when the host window is about to close so preferences can be persisted.
+    /// </summary>
+    event EventHandler SessionEnding;
+
     string SelectedGameId { get; }
 
     string SelectedLanguageCode { get; }
@@ -23,6 +28,8 @@ internal interface IMainView
     /// Returns the user-chosen special pick value, or null when random is selected.
     /// </summary>
     string? SelectedSpecialPick { get; }
+
+    string SelectedTheme { get; }
 
     void BindLanguages(IReadOnlyList<LanguageOptionViewModel> languages, string selectedLanguageCode);
 
@@ -46,6 +53,21 @@ internal interface IMainView
     /// Shows a save-file dialog and returns the chosen path, or null if cancelled.
     /// </summary>
     string? PromptExportFilePath();
+
+    /// <summary>
+    /// Restores numeric inputs after game rules are applied.
+    /// </summary>
+    void RestoreNumericPreferences(int? picksPerPlay, int playCount);
+
+    /// <summary>
+    /// Selects a special-pick option by id when available; empty/null selects random.
+    /// </summary>
+    void RestoreSpecialPick(string? specialPickId);
+
+    /// <summary>
+    /// Stores the preferred theme id for persistence (`light` or `dark`).
+    /// </summary>
+    void SetTheme(string theme);
 }
 
 /// <summary>

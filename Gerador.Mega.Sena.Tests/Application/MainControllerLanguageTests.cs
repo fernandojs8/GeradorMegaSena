@@ -63,8 +63,18 @@ public sealed class MainControllerLanguageTests
         ILotteryGameCatalog catalog = new FakeCatalog();
         var localization = new InMemoryLocalizationService();
         var useCase = new GeneratePlaysUseCase(catalog, new UniquePlayGenerator());
+        var settingsStore = new InMemoryUserSettingsStore();
 
-        return new MainController(view, catalog, localization, useCase);
+        return new MainController(view, catalog, localization, useCase, settingsStore);
+    }
+
+    private sealed class InMemoryUserSettingsStore : IUserSettingsStore
+    {
+        private UserSettings _settings = new();
+
+        public UserSettings Load() => _settings;
+
+        public void Save(UserSettings settings) => _settings = settings;
     }
 
     private sealed class FakeCatalog : ILotteryGameCatalog
@@ -97,11 +107,18 @@ public sealed class MainControllerLanguageTests
             remove { }
         }
 
+        public event EventHandler? SessionEnding
+        {
+            add { }
+            remove { }
+        }
+
         public string SelectedGameId { get; private set; } = string.Empty;
         public string SelectedLanguageCode { get; private set; } = string.Empty;
         public int PicksPerPlay { get; private set; } = 6;
         public int PlayCount { get; private set; } = 1;
         public string? SelectedSpecialPick => null;
+        public string SelectedTheme { get; private set; } = "light";
 
         public UiTextViewModel? LastTexts { get; private set; }
 
@@ -147,6 +164,25 @@ public sealed class MainControllerLanguageTests
         }
 
         public string? PromptExportFilePath() => null;
+
+        public void RestoreNumericPreferences(int? picksPerPlay, int playCount)
+        {
+            if (picksPerPlay is int picks)
+            {
+                PicksPerPlay = picks;
+            }
+
+            PlayCount = playCount;
+        }
+
+        public void RestoreSpecialPick(string? specialPickId)
+        {
+        }
+
+        public void SetTheme(string theme)
+        {
+            SelectedTheme = theme;
+        }
 
         public void ChangeLanguage(string languageCode)
         {

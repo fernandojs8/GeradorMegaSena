@@ -2,6 +2,7 @@
 using Gerador.Mega.Sena.Domain.Services;
 using Gerador.Mega.Sena.Infrastructure.Catalog;
 using Gerador.Mega.Sena.Infrastructure.Localization;
+using Gerador.Mega.Sena.Infrastructure.Settings;
 using Gerador.Mega.Sena.Presentation.Controllers;
 using Gerador.Mega.Sena.Presentation.Views;
 
@@ -18,9 +19,10 @@ internal static class Program
         var localization = new InMemoryLocalizationService();
         var playGenerator = new UniquePlayGenerator();
         var useCase = new GeneratePlaysUseCase(catalog, playGenerator);
+        var settingsStore = new JsonUserSettingsStore();
 
         var form = new MainForm();
-        var controller = new MainController(form, catalog, localization, useCase);
+        var controller = new MainController(form, catalog, localization, useCase, settingsStore);
 
         form.AttachController(controller);
         System.Windows.Forms.Application.Run(form);
