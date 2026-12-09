@@ -62,6 +62,10 @@ internal sealed class MainForm : Form, IMainView
 
     public event EventHandler? ExportRequested;
 
+    public event EventHandler? SessionEnding;
+
+    private string _selectedTheme = "light";
+
     public string SelectedGameId
     {
         get
@@ -105,6 +109,8 @@ internal sealed class MainForm : Form, IMainView
         }
     }
 
+    public string SelectedTheme => _selectedTheme;
+
     public MainForm()
     {
         Text = _texts.FormTitle;
@@ -113,6 +119,7 @@ internal sealed class MainForm : Form, IMainView
         BackColor = Color.FromArgb(240, 244, 247);
         Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
         DoubleBuffered = true;
+        FormClosing += (_, _) => SessionEnding?.Invoke(this, EventArgs.Empty);
 
         var faixaTopo = new GradientPanel
         {
@@ -506,6 +513,42 @@ internal sealed class MainForm : Form, IMainView
     public void SetGenerateEnabled(bool enabled)
     {
         _botaoGerar.Enabled = enabled;
+    }
+
+    public void RestoreNumericPreferences(int? picksPerPlay, int playCount)
+    {
+        if (playCount >= _inputQuantidadeJogadas.Minimum && playCount <= _inputQuantidadeJogadas.Maximum)
+        {
+            _inputQuantidadeJogadas.Value = playCount;
+        }
+
+        if (picksPerPlay is int picks
+            && picks >= _inputQuantidadeNumeros.Minimum
+            && picks <= _inputQuantidadeNumeros.Maximum
+            && _inputQuantidadeNumeros.Enabled)
+        {
+            _inputQuantidadeNumeros.Value = picks;
+        }
+    }
+
+    public void RestoreSpecialPick(string? specialPickId)
+    {
+        if (!_comboEspecial.Visible || _comboEspecial.Items.Count == 0)
+        {
+            return;
+        }
+
+        int index = _comboEspecial.Items
+            .Cast<ComboItem>()
+            .ToList()
+            .FindIndex(x => string.Equals(x.Id, specialPickId ?? string.Empty, StringComparison.Ordinal));
+
+        _comboEspecial.SelectedIndex = index >= 0 ? index : 0;
+    }
+
+    public void SetTheme(string theme)
+    {
+        _selectedTheme = string.Equals(theme, "dark", StringComparison.OrdinalIgnoreCase) ? "dark" : "light";
     }
 
     private void OnGameSelectionChanged(object? sender, EventArgs e)
