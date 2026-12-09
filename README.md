@@ -1,13 +1,13 @@
 # Gerador de Loterias CAIXA
 
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Version](https://img.shields.io/badge/version-1.2.0-0E8C5D)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.0-0E8C5D)](./CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-see%20LICENSE-informational)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 
 Aplicação desktop em **.NET 8 (WinForms)** para gerar jogadas únicas de várias loterias da CAIXA, com arquitetura em camadas e código orientado a Clean Code.
 
-> **Release atual:** [v1.2.0](./CHANGELOG.md#120---2026-12-09) — Persistência de configurações.  
+> **Release atual:** [v1.3.0](./CHANGELOG.md#130---2026-12-09) — Tema escuro.  
 > Histórico completo: [`CHANGELOG.md`](./CHANGELOG.md)
 
 ---
@@ -51,6 +51,14 @@ Permitir que o usuário:
 | **+Milionária** *(novo em 1.1.0)* | 1–50 + trevos 1–6 | 6–12 números + 2–6 trevos |
 
 ## Release notes
+
+### v1.3.0 — Tema escuro (2026-12-09)
+
+**Tipo:** Minor
+
+- Alternância **tema claro / tema escuro** no cabeçalho.
+- Cores aplicadas a janela, cards, campos e painel de resultados.
+- Preferência de tema persistida entre sessões.
 
 ### v1.2.0 — Persistência de configurações (2026-12-09)
 
@@ -162,8 +170,8 @@ Saída: `Gerador.Mega.Sena/publish/win-x64/`.
 | Versão | Status | Escopo |
 |---|---|---|
 | **1.1.0** | Publicado | Super Sete + +Milionária |
-| **1.2.0** | Em release | Persistir configurações do usuário entre sessões |
-| **1.3.0** | Planejado | Tema escuro na interface |
+| **1.2.0** | Publicado | Persistir configurações do usuário entre sessões |
+| **1.3.0** | Em release | Tema escuro na interface |
 
 ## Licença e aviso
 
